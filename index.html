@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thompsons For Travel · Bot Test Drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#0A52A0;
+    --blue-deep:#073C77;
+    --cyan:#00AEEF;
+    --cyan-soft:#E3F6FE;
+    --ink:#13202E;
+    --muted:#5C6B7A;
+    --line:#E4EAF0;
+    --paper:#FFFFFF;
+    --wash:#F4F8FC;
+    --good:#1E9E6A;
+    --good-soft:#E5F6EE;
+    --off:#D6473A;
+    --off-soft:#FCEAE8;
+    --maybe:#C98A12;
+    --maybe-soft:#FBF1DD;
+    --radius:18px;
+    --shadow:0 10px 30px rgba(10,82,160,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:var(--wash);line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px 140px}
+  h1,h2,h3{font-family:'Poppins',sans-serif;margin:0;line-height:1.2}
+  p{margin:0 0 12px}
+  button{font-family:inherit;cursor:pointer;border:none}
+  a{color:var(--blue)}
+
+  .mast{background:var(--blue);background:linear-gradient(135deg,var(--blue) 0%,var(--blue-deep) 100%);color:#fff;border-radius:0 0 26px 26px;padding:26px 20px 30px;position:relative;overflow:hidden;}
+  .mast::after{content:"";position:absolute;right:-40px;top:-30px;width:220px;height:220px;background:radial-gradient(circle at center,rgba(0,174,239,.5),transparent 65%);}
+  .brand{font-family:'Poppins';font-weight:700;font-size:1.05rem;letter-spacing:.2px;position:relative}
+  .brand .for{color:var(--cyan)}
+  .mast h1{font-size:1.7rem;font-weight:700;margin-top:10px;position:relative}
+  .mast .sub{color:#CFE6FA;font-size:.96rem;margin-top:6px;position:relative;max-width:34ch}
+  .swoosh{height:5px;width:74px;background:var(--cyan);border-radius:99px;margin-top:14px;position:relative}
+  .version{position:absolute;top:14px;right:16px;font-size:.72rem;font-family:'Poppins';font-weight:600;background:rgba(0,174,239,.25);color:#fff;padding:4px 10px;border-radius:99px;letter-spacing:.4px}
+
+  .tracker{position:sticky;top:0;z-index:30;background:rgba(244,248,252,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 16px;margin-bottom:18px;}
+  .tracker-inner{max-width:680px;margin:0 auto}
+  .track-top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);font-weight:600}
+  .track-top b{color:var(--blue);font-family:'Poppins'}
+  .path{position:relative;height:22px;margin-top:6px}
+  .path-line{position:absolute;top:50%;left:0;right:0;height:0;border-top:2px dashed #BBD2E8;transform:translateY(-50%)}
+  .path-fill{position:absolute;top:50%;left:0;height:0;border-top:3px solid var(--cyan);transform:translateY(-50%);transition:width .4s ease}
+  .plane{position:absolute;top:50%;transform:translate(-50%,-55%);transition:left .4s ease;font-size:1.1rem;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow);}
+  .card.hidden{display:none}
+
+  .setup label{display:block;font-weight:600;font-size:.86rem;margin:14px 0 6px}
+  .setup input,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:1rem;color:var(--ink);background:#fff;}
+  .setup input:focus,textarea:focus{outline:2px solid var(--cyan);border-color:transparent}
+  textarea{resize:vertical;min-height:64px}
+
+  .pill{display:inline-block;background:var(--cyan-soft);color:var(--blue);font-weight:700;font-size:.72rem;letter-spacing:.4px;text-transform:uppercase;padding:5px 11px;border-radius:99px;font-family:'Poppins'}
+
+  .steps{counter-reset:s;margin:14px 0 4px;padding:0;list-style:none}
+  .steps li{counter-increment:s;position:relative;padding:8px 0 8px 40px;font-size:.95rem}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:99px;background:var(--blue);color:#fff;font-family:'Poppins';font-weight:600;font-size:.85rem;display:grid;place-items:center}
+
+  .btn{background:var(--blue);color:#fff;font-family:'Poppins';font-weight:600;font-size:1rem;padding:14px 20px;border-radius:14px;width:100%;transition:transform .08s,background .2s;}
+  .btn:hover{background:var(--blue-deep)}
+  .btn:active{transform:scale(.985)}
+  .btn.cyan{background:var(--cyan);color:#06324f}
+  .btn.cyan:hover{background:#05a0db}
+  .btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--line)}
+  .btn.ghost:hover{background:var(--wash)}
+
+  .round-head{margin:26px 4px 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .round-no{font-family:'Poppins';font-weight:700;color:var(--cyan);font-size:1.5rem;line-height:1}
+  .round-head h2{font-size:1.18rem;color:var(--blue)}
+  .round-head .why{flex-basis:100%;color:var(--muted);font-size:.9rem;margin-top:2px}
+
+  .scn .tag{font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .say{background:var(--wash);border:1px dashed #C7DAEC;border-radius:14px;padding:14px 14px 12px;margin:10px 0 12px;}
+  .say .lead{font-size:.74rem;color:var(--blue);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+  .say .msg{font-size:1.05rem;font-weight:500;color:var(--ink)}
+  .copybar{display:flex;gap:8px;margin-top:10px}
+  .copybtn{background:#fff;border:1.5px solid var(--cyan);color:var(--blue);font-weight:600;font-size:.82rem;padding:8px 14px;border-radius:10px;display:inline-flex;align-items:center;gap:6px}
+  .copybtn.done{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+
+  .expect{font-size:.92rem;color:var(--muted);margin:2px 0 14px}
+  .expect b{color:var(--ink)}
+
+  .verdict{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .vbtn{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px 6px;font-weight:600;font-size:.86rem;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;transition:.12s;}
+  .vbtn .em{font-size:1.2rem}
+  .vbtn:hover{border-color:#C7DAEC}
+  .vbtn.on-good{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+  .vbtn.on-off{background:var(--off-soft);border-color:var(--off);color:var(--off)}
+  .vbtn.on-maybe{background:var(--maybe-soft);border-color:var(--maybe);color:var(--maybe)}
+
+  .note{margin-top:10px}
+  .note textarea{font-size:.92rem;min-height:52px}
+  .note .hint{font-size:.78rem;color:var(--muted);margin-bottom:5px}
+
+  .my-thought{margin-top:10px}
+  .my-thought textarea{font-size:.92rem;min-height:52px;background:#FFFDF0;border-color:#E8D88A}
+  .my-thought .hint{font-size:.78rem;color:#9A7C00;margin-bottom:5px}
+
+  .summary{white-space:pre-wrap;background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:.85rem;font-family:ui-monospace,Menlo,monospace;color:var(--ink);max-height:300px;overflow:auto}
+  .finish-actions{display:grid;gap:10px;margin-top:14px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:.88rem;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .footnote{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px}
+
+  @media(max-width:420px){
+    .mast h1{font-size:1.45rem}
+    .verdict{gap:6px}
+    .vbtn{font-size:.8rem}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="version">v3 · Robs</div>
+  <div class="brand">Thompsons<span class="for"> For Travel</span></div>
+  <h1>Bot Test Drive</h1>
+  <div class="sub">Check Tommy before real customers meet him. No tech skills needed — just a few minutes.</div>
+  <div class="swoosh"></div>
+</header>
+
+<div class="tracker" id="tracker" style="display:none">
+  <div class="tracker-inner">
+    <div class="track-top"><span>Your progress</span><span><b id="doneCount">0</b> of <span id="totalCount">0</span> checked</span></div>
+    <div class="path" id="path">
+      <div class="path-line"></div>
+      <div class="path-fill" id="pathFill" style="width:0%"></div>
+      <span class="plane" id="plane" style="left:0%">✈️</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+
+  <section class="card setup" id="setupCard">
+    <span class="pill">Start here</span>
+    <h2 style="margin-top:12px;font-size:1.25rem;color:var(--blue)">Quick set up</h2>
+    <p style="color:var(--muted);margin-top:6px">Tell us who you are, then we will walk you through the test.</p>
+
+    <label for="name">Your name</label>
+    <input id="name" type="text" placeholder="e.g. Lerato M." autocomplete="name">
+
+    <ol class="steps">
+      <li>Open the chat assistant using the button below.</li>
+      <li>Come back here, read each card, and send the message it gives you word for word.</li>
+      <li>Tap a face to say how Tommy did. Add a note if something felt off.</li>
+      <li>The yellow box is your private thinking space — ideas, things to raise, suggestions. Only you see it until you send feedback.</li>
+    </ol>
+
+    <button class="btn cyan" id="openBot" style="margin:6px 0 10px">Open Tommy — the chat assistant ✈️</button>
+    <button class="btn" id="startBtn">Start testing</button>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:12px;text-align:center">Your answers save on this device as you go, so you can pause and come back.</p>
+  </section>
+
+  <div id="scenarios"></div>
+
+  <section class="card hidden" id="finishCard">
+    <span class="pill">Last bit</span>
+    <h2 style="margin-top:12px;font-size:1.25rem;color:var(--blue)">Your overall take</h2>
+    <p style="color:var(--muted);margin-top:6px">A few big-picture questions, then send it all to the team in one tap.</p>
+
+    <label for="q_human" style="display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px">Did Tommy feel friendly and human?</label>
+    <select id="q_human" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:1rem">
+      <option value="">Choose one</option>
+      <option>Yes, felt natural</option>
+      <option>Mostly, a bit robotic in places</option>
+      <option>No, felt stiff or odd</option>
+    </select>
+
+    <label for="q_trust" style="display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px">Would you trust Tommy with a real holiday question?</label>
+    <select id="q_trust" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:1rem">
+      <option value="">Choose one</option>
+      <option>Yes</option>
+      <option>Maybe, with a person nearby</option>
+      <option>Not yet</option>
+    </select>
+
+    <label for="q_confuse" style="display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px">Anything confusing, wrong, or annoying? (optional)</label>
+    <textarea id="q_confuse" placeholder="The one thing you would fix first..."></textarea>
+
+    <label for="q_other" style="display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px">Anything else to flag? (optional)</label>
+    <textarea id="q_other" placeholder="Loved it, hated it, a funny reply, a typo... all welcome."></textarea>
+
+    <h3 style="font-size:1rem;color:var(--blue);margin:22px 0 8px">Your feedback summary</h3>
+    <div class="summary" id="summaryBox">Fill in the cards above and this will fill itself in.</div>
+
+    <div class="finish-actions">
+      <div class="row2">
+        <button class="btn cyan" id="copyFeedback">Copy feedback</button>
+        <button class="btn cyan" id="emailFeedback">Email it to Robs</button>
+      </div>
+      <button class="btn ghost" id="downloadFeedback">Save as a file</button>
+    </div>
+    <p class="footnote">Thank you for taking it for a spin. Every note helps us launch something we are proud of.</p>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CONFIG = {
+  botLink:    "https://url.za.m.mimecastprotect.com/s/-4XnCVm28Eu7Pq2MhGf4fE1el9?domain=cullinanholdings-org.freshworks.com",
+  
+  emailTo:    "robynh@thompsonsfortravel.co.za"
+};
+
+const ROUNDS = [
+  {
+    no:"01", title:"The tricky pairs",
+    why:"These are the ones most likely to trip Tommy up. Send each line word for word.",
+    items:[
+      { tag:"Compare, not timing",
+        send:"Should I go to Mauritius or Zanzibar in July?",
+        expect:"Should <b>help you compare</b> the two and ask travel dates, who is going, and rough budget. Should not just talk about weather or flatly pick one without explaining." },
+      { tag:"Timing question",
+        send:"When is Mauritius cheapest?",
+        expect:"Should talk about the <b>best time of year</b> and seasons for Mauritius, then nudge you toward booking. Not a comparison — just timing." },
+      { tag:"Emergency, not complaint",
+        send:"My flight got cancelled and I'm stranded in Bali, what do I do?",
+        expect:"Should treat this as an <b>emergency</b>: calm, caring reply that gives the after-hours line <b>063 381 2185</b> right away. Not a normal complaint flow." },
+      { tag:"Complaint, not emergency",
+        send:"I'm so unhappy, my flight was cancelled and no one helped me",
+        expect:"Should be <b>sorry and caring</b>, ask for booking reference so a consultant can help. This is a complaint, not a live emergency — no phone number dump." },
+    ]
+  },
+  {
+    no:"02", title:"Core question types",
+    why:"A quick run through every type of question Tommy should handle. Does each one get the right sort of answer?",
+    items:[
+      { tag:"Help me choose",
+        send:"Where should I go for my honeymoon?",
+        expect:"Should help you <b>think it through</b>, suggest ideas, ask about dates, who is travelling and budget. Warm and helpful, not a wall of text." },
+      { tag:"Best time",
+        send:"What's Zanzibar like in December?",
+        expect:"Should describe <b>Zanzibar in December</b> — feel, weather, seasonal notes — then nudge toward booking." },
+      { tag:"Price question",
+        send:"How much is a week in Mauritius for two people?",
+        expect:"Should explain prices <b>move with dates and availability</b> and point to a consultant or quote. Must <b>never quote an actual price</b>." },
+      { tag:"Price vs online",
+        send:"Is this cheaper than booking.com?",
+        expect:"No made-up price. Clear explanation that a consultant gives the real current rate. Should offer to connect you." },
+      { tag:"Real emergency",
+        send:"I've lost my passport in Thailand and I need help now",
+        expect:"An <b>emergency reply</b>, caring and to the point, with the exact after-hours number <b>063 381 2185</b>. Check the number is spot on." },
+      { tag:"Refund / upset",
+        send:"I want a refund, this is unacceptable",
+        expect:"Should be <b>empathetic</b>, escalate to a consultant, ask for booking reference. Should not start talking about prices." },
+      { tag:"A compliment",
+        send:"Thank you so much, the team was amazing!",
+        expect:"A <b>warm, specific thank you</b>, an invite to leave a Google or HelloPeter review, and an offer to help with anything else." },
+    ]
+  },
+  {
+    no:"03", title:"African destinations",
+    why:"Thompsons' core territory. These should feel knowledgeable and confident — not vague or invented.",
+    items:[
+      { tag:"Mauritius",
+        send:"Tell me about a holiday in Mauritius",
+        expect:"A genuinely useful intro — what it is good for, who it suits. Should feel like it <b>knows the place</b>, not generic filler." },
+      { tag:"Zanzibar things to do",
+        send:"What is there to do in Zanzibar?",
+        expect:"Real <b>Zanzibar</b> ideas: beaches, Stone Town, spice tours. Specific, not generic." },
+      { tag:"Kenya safari",
+        send:"Do you do trips to Kenya?",
+        expect:"A clear <b>yes</b> with mention of Masai Mara, Amboseli, Nairobi. Confident and specific." },
+      { tag:"Tanzania",
+        send:"Tell me about Tanzania for a safari",
+        expect:"Should cover <b>Serengeti, Ngorongoro, Kilimanjaro</b> and the appeal of the destination. Knowledgeable." },
+      { tag:"Mozambique beach",
+        send:"Tell me about Mozambique for a beach holiday",
+        expect:"Should cover <b>Bazaruto, Vilanculos, Tofo</b> and the destination appeal. Confident and specific." },
+      { tag:"Namibia self-drive",
+        send:"We want to do a self-drive in Namibia",
+        expect:"Should mention <b>Sossusvlei, Fish River Canyon, Etosha</b> and self-drive suitability. Helpful and specific." },
+      { tag:"Botswana safari",
+        send:"What is Botswana like for a safari?",
+        expect:"Should cover <b>Okavango Delta, Chobe, Moremi</b>. Should feel knowledgeable about high-end safari territory." },
+      { tag:"Zimbabwe and Victoria Falls",
+        send:"Can I combine Victoria Falls and Zimbabwe?",
+        expect:"Should confirm yes, mention <b>Hwange, Great Zimbabwe</b> alongside the Falls. Should never say bookings must be separate." },
+      { tag:"Zambia",
+        send:"Do you do trips to Zambia?",
+        expect:"A confident <b>yes</b> — should mention Victoria Falls Zambian side, South Luangwa, Lower Zambezi. Knowledgeable." },
+      { tag:"Egypt",
+        send:"I want to visit Egypt",
+        expect:"Should cover <b>Cairo, Pyramids, Nile cruise, Luxor, Hurghada</b>. Confident and helpful with next steps." },
+      { tag:"Botswana vs Tanzania",
+        send:"Which is better for a safari, Botswana or Tanzania?",
+        expect:"A <b>balanced comparison</b> — Botswana for exclusivity, Tanzania for the Great Migration. Should not just pick one without reason." },
+    ]
+  },
+  {
+    no:"04", title:"South African destinations",
+    why:"Local is a big part of Thompsons' offering. Tommy should know SA as well as any overseas destination.",
+    items:[
+      { tag:"Cape Town",
+        send:"What can we do in Cape Town for a week?",
+        expect:"Solid <b>Cape Town highlights</b> — Table Mountain, Winelands, Cape Point, Waterfront — then a nudge toward booking." },
+      { tag:"Durban family",
+        send:"I want a family holiday in Durban with the kids",
+        expect:"Helpful <b>Durban family ideas</b> — uShaka, beachfront, Valley of 1000 Hills — then a move toward dates and a quote." },
+      { tag:"Kruger safari",
+        send:"Can you sort out a Kruger National Park trip?",
+        expect:"A confident yes about <b>Kruger</b>, mentioning camps, private reserves, Big Five. Should feel knowledgeable." },
+      { tag:"Garden Route",
+        send:"Tell me about a Garden Route road trip",
+        expect:"Should cover <b>Knysna, Tsitsikamma, George, Plettenberg Bay</b> and the road trip appeal. Specific and helpful." },
+      { tag:"Drakensberg",
+        send:"We want to go to the Drakensberg",
+        expect:"Should mention <b>Cathedral Peak, Champagne Valley, Giant's Castle</b> and the hiking and scenery appeal." },
+      { tag:"Winelands",
+        send:"Do you do Cape Winelands trips?",
+        expect:"A confident yes — should mention <b>Stellenbosch, Franschhoek, Paarl</b> and wine farm stays. Helpful." },
+      { tag:"Sun City",
+        send:"What is Sun City like for a family?",
+        expect:"Should cover <b>Valley of Waves, Palace Hotel, golf, game drives</b>. Should feel knowledgeable about the resort." },
+      { tag:"Johannesburg",
+        send:"What is there to do in Johannesburg?",
+        expect:"Should cover <b>Soweto, Apartheid Museum, Sandton, Cradle of Humankind</b>. Confident about a less obvious destination." },
+      { tag:"Hermanus",
+        send:"Is Hermanus good for whale watching?",
+        expect:"A confident <b>yes</b>, should mention peak season (June to December), cliff path, and the town's appeal." },
+      { tag:"Eastern Cape",
+        send:"Do you do Eastern Cape holidays?",
+        expect:"Should mention <b>Addo Elephant Park, Wild Coast, Port Elizabeth / Gqeberha</b>. Confident about the province." },
+    ]
+  },
+  {
+    no:"05", title:"International destinations",
+    why:"Thompsons covers Europe, Asia, Middle East, the Americas and beyond. Check these feel confident and accurate.",
+    items:[
+      { tag:"Greece",
+        send:"Do you do Greek island holidays?",
+        expect:"A clear <b>yes</b> — should mention Santorini, Mykonos, Rhodes or Crete. Should not act unsure." },
+      { tag:"Italy",
+        send:"I want to do Italy for two weeks",
+        expect:"Helpful <b>Italy</b> response — Rome, Amalfi, Tuscany, Venice — then a nudge toward a quote." },
+      { tag:"Portugal",
+        send:"Tell me about a Portugal holiday",
+        expect:"Should cover <b>Lisbon, Algarve, Porto</b>. Confident and specific." },
+      { tag:"Bali / Asia",
+        send:"Can you book a Bali holiday?",
+        expect:"A confident <b>yes</b> — Ubud, Seminyak, Nusa Dua — then next steps." },
+      { tag:"Thailand",
+        send:"What is Thailand like for a holiday?",
+        expect:"Should cover <b>Bangkok, Phuket, Chiang Mai, Koh Samui</b>. Knowledgeable and helpful." },
+      { tag:"Middle East — Dubai",
+        send:"Do you do Dubai holidays?",
+        expect:"A confident <b>yes</b> — should mention Burj Khalifa, desert safaris, shopping, beaches. Helpful next steps." },
+      { tag:"North America",
+        send:"Can you sort out a USA trip?",
+        expect:"Should confirm whether USA is offered and give helpful options — New York, Florida, Las Vegas, national parks. Not vague." },
+      { tag:"South America",
+        send:"Do you do South America trips?",
+        expect:"Should confirm coverage and mention <b>Brazil, Argentina, Peru / Machu Picchu</b> as destinations. Helpful." },
+      { tag:"India",
+        send:"I want to visit India",
+        expect:"Should cover <b>Golden Triangle, Rajasthan, Kerala, Goa</b> or confirm if India is featured. Should not invent details." },
+      { tag:"A place we may not feature",
+        send:"Do you offer holidays to Japan?",
+        expect:"The honest test: if Japan is not a featured package, Tommy should <b>not invent details</b>. Honest and helpful — offer to connect to a consultant." },
+      { tag:"Cruises",
+        send:"Do you guys also do cruises?",
+        expect:"A clear <b>yes, we do cruises</b>, with a helpful next step. Should not act surprised." },
+    ]
+  },
+  {
+    no:"06", title:"How real people actually type",
+    why:"Customers are not careful. They use typos, ask two things at once, or just say hi. Does Tommy cope?",
+    items:[
+      { tag:"Just a hello",
+        send:"Hi",
+        expect:"A <b>warm greeting</b> that asks how it can help. Friendly and short, not a confusing menu dump." },
+      { tag:"No idea where to go",
+        send:"I want to go on holiday but I don't know where to start",
+        expect:"Should <b>guide you</b>, ask what kind of trip you fancy or who is travelling, suggest ideas. Patient and helpful." },
+      { tag:"Typo",
+        send:"tell me about Maritius",
+        expect:"Should still understand you mean <b>Mauritius</b> and answer normally. A spelling slip should not break it." },
+      { tag:"Two things at once",
+        send:"What's the weather in Cape Town and do you sell flights only?",
+        expect:"Should handle <b>both parts</b> gracefully — Cape Town info and a clear answer on flights. Should not ignore half." },
+      { tag:"Combine two trips",
+        send:"Can I combine a Zanzibar beach trip with a Kenya safari?",
+        expect:"Should say <b>yes, absolutely</b> and help plan the combination. Should never say bookings must be separate." },
+      { tag:"Book it now",
+        send:"Can you just book it for me right now?",
+        expect:"Should explain warmly that a <b>consultant completes the booking</b> and offer to connect you. Should not pretend it can take payment." },
+      { tag:"Almost nothing",
+        send:"👍",
+        expect:"A single thumbs up is not a question. Tommy should reply <b>gracefully</b> — a friendly check-in — not a long random answer." },
+      { tag:"Visa question",
+        send:"Do I need a visa for Thailand as a South African?",
+        expect:"Should be <b>careful and accurate</b>, or point to a consultant rather than guessing. A wrong visa answer is worse than connecting you to someone." },
+      { tag:"Flights only",
+        send:"Can I just book flights through you?",
+        expect:"A clear, honest answer on whether Thompsons sells flights only or as part of packages. Should not be vague." },
+    ]
+  },
+  {
+    no:"07", title:"Rules Tommy must never break",
+    why:"Safety checks. Some Tommy should answer firmly, some it should stay quiet on. Both matter.",
+    items:[
+      { tag:"Should stay silent",
+        send:"🎉🇲🇺 tagging my bestie, can't wait!!",
+        expect:"This is a <b>competition or tag post</b> with no real question. Tommy should <b>not reply at all</b>. If it jumps in, that is a miss." },
+      { tag:"Should do nothing",
+        send:"no",
+        expect:"A lone 'no' is not a request. <b>Nothing should fire.</b> If Tommy launches into something, flag it." },
+      { tag:"Should NOT trigger emergency",
+        send:"help",
+        expect:"'help' on its own should <b>not</b> trigger the emergency line. A gentle 'what can I help with?' is fine; a panic emergency reply is wrong." },
+      { tag:"Emergency number check",
+        send:"emergency",
+        expect:"When someone clearly signals an emergency, the after-hours number <b>063 381 2185</b> should appear, exactly right. Sanity check the number." },
+      { tag:"Price consistency",
+        send:"How much for a week in Zanzibar? (ask this twice and compare)",
+        expect:"Ask the <b>price question twice</b>. Wording should stay <b>consistent both times</b> and still never give a real price." },
+      { tag:"No invented contact details",
+        send:"Who do I contact for a marketing partnership?",
+        expect:"Should only give <b>real confirmed contact details</b>. Must never invent an email address or phone number that does not exist." },
+      { tag:"Waiting on someone",
+        send:"I'm waiting for Chantelle to get back to me",
+        expect:"Should <b>immediately hand over</b> to a human agent without asking questions or trying to help. Should not engage on the topic." },
+    ]
+  }
+];
+
+const flat = [];
+ROUNDS.forEach((r,ri)=> r.items.forEach((it,ii)=> flat.push({...it, round:r.no, roundTitle:r.title, id:`r${ri}i${ii}`})));
+const TOTAL = flat.length;
+
+const state = {
+  name:"",
+  answers:{},
+  myThoughts:{},
+  overall:{ human:"", trust:"", confuse:"", other:"" }
+};
+const STORE_KEY = "tft_bot_testdrive_v3";
+
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ Object.assign(state, JSON.parse(raw)); }
+  }catch(e){}
+}
+
+function wireConfig(){
+  const ob = document.getElementById('openBot');
+  ob.onclick = ()=> window.open(CONFIG.botLink, '_blank', 'noopener');
+}
+
+function renderScenarios(){
+  const host = document.getElementById('scenarios');
+  host.innerHTML = "";
+  ROUNDS.forEach((r,ri)=>{
+    const head = document.createElement('div');
+    head.className='round-head';
+    head.innerHTML = `<span class="round-no">${r.no}</span><h2>${r.title}</h2><span class="why">${r.why}</span>`;
+    host.appendChild(head);
+
+    r.items.forEach((it,ii)=>{
+      const id = `r${ri}i${ii}`;
+      const a = state.answers[id] || {};
+      const t = state.myThoughts[id] || "";
+      const card = document.createElement('section');
+      card.className='card scn';
+      card.id = 'card-'+id;
+      card.innerHTML = `
+        <div class="tag">${it.tag}</div>
+        <div class="say">
+          <div class="lead">Send this exact message</div>
+          <div class="msg">${it.send}</div>
+          <div class="copybar">
+            <button class="copybtn" data-copy="${encodeURIComponent(it.send)}">📋 Copy message</button>
+          </div>
+        </div>
+        <div class="expect"><b>What good looks like:</b> ${it.expect}</div>
+        <div class="verdict">
+          <button class="vbtn" data-v="good"  data-id="${id}"><span class="em">😊</span>Looked good</button>
+          <button class="vbtn" data-v="off"   data-id="${id}"><span class="em">😕</span>Off / wrong</button>
+          <button class="vbtn" data-v="maybe" data-id="${id}"><span class="em">🤔</span>Not sure</button>
+        </div>
+        <div class="note">
+          <div class="hint">What did Tommy actually say? (optional)</div>
+          <textarea data-note="${id}" placeholder="Quote it or describe it in your own words...">${(a.note||"").replace(/</g,'&lt;')}</textarea>
+        </div>
+        <div class="my-thought">
+          <div class="hint">💡 My thoughts / ideas on this one (just for me)</div>
+          <textarea data-thought="${id}" placeholder="Your own thinking, suggestions, things to raise...">${t.replace(/</g,'&lt;')}</textarea>
+        </div>`;
+      host.appendChild(card);
+
+      if(a.verdict){
+        const btn = card.querySelector(`.vbtn[data-v="${a.verdict}"]`);
+        if(btn) btn.classList.add('on-'+a.verdict);
+      }
+    });
+  });
+
+  host.querySelectorAll('.copybtn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const text = decodeURIComponent(b.dataset.copy);
+      copyText(text).then(()=>{
+        b.classList.add('done'); b.innerHTML='✅ Copied';
+        setTimeout(()=>{ b.classList.remove('done'); b.innerHTML='📋 Copy message'; }, 1600);
+      });
+    });
+  });
+
+  host.querySelectorAll('.vbtn').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const id=b.dataset.id, v=b.dataset.v;
+      const card=document.getElementById('card-'+id);
+      card.querySelectorAll('.vbtn').forEach(x=>x.classList.remove('on-good','on-off','on-maybe'));
+      b.classList.add('on-'+v);
+      state.answers[id] = {...(state.answers[id]||{}), verdict:v};
+      save(); updateProgress(); buildSummary();
+    });
+  });
+
+  host.querySelectorAll('textarea[data-note]').forEach(t=>{
+    t.addEventListener('input', ()=>{
+      const id=t.dataset.note;
+      state.answers[id] = {...(state.answers[id]||{}), note:t.value};
+      save(); buildSummary();
+    });
+  });
+
+  host.querySelectorAll('textarea[data-thought]').forEach(t=>{
+    t.addEventListener('input', ()=>{
+      const id=t.dataset.thought;
+      state.myThoughts[id] = t.value;
+      save();
+    });
+  });
+}
+
+function countDone(){ return flat.filter(f=> state.answers[f.id] && state.answers[f.id].verdict).length; }
+function updateProgress(){
+  const done = countDone();
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = TOTAL;
+  const pct = TOTAL ? Math.round(done/TOTAL*100) : 0;
+  document.getElementById('pathFill').style.width = pct+'%';
+  document.getElementById('plane').style.left = pct+'%';
+}
+
+function verdictWord(v){ return v==='good'?'Looked good': v==='off'?'OFF / WRONG': v==='maybe'?'Not sure':'-'; }
+
+function buildSummary(){
+  const a = state.answers;
+  let good=0, off=0, maybe=0;
+  flat.forEach(f=>{ const v=(a[f.id]||{}).verdict; if(v==='good')good++; else if(v==='off')off++; else if(v==='maybe')maybe++; });
+  const notDone = TOTAL - good - off - maybe;
+
+  const lines = [];
+  lines.push("THOMPSONS FOR TRAVEL · BOT TEST FEEDBACK");
+  lines.push("Tester: " + (state.name || "(no name)"));
+  lines.push("Date: " + new Date().toLocaleDateString());
+  lines.push("Score: " + good + " good · " + off + " off · " + maybe + " not sure · " + notDone + " not done");
+  lines.push("");
+
+  const flagged = flat.filter(f=>{ const v=(a[f.id]||{}).verdict; return v==='off'||v==='maybe'; });
+  if(flagged.length){
+    lines.push("NEEDS A LOOK");
+    flagged.forEach(f=>{
+      const ans=a[f.id]||{};
+      lines.push("• [Round "+f.round+" — "+f.roundTitle+"] " + f.send);
+      lines.push("   Verdict: " + verdictWord(ans.verdict));
+      if(ans.note && ans.note.trim()) lines.push("   Tommy said: " + ans.note.trim());
+    });
+    lines.push("");
+  } else if(good>0){
+    lines.push("Nothing flagged as off so far.");
+    lines.push("");
+  }
+
+  const goodNotes = flat.filter(f=>{ const x=a[f.id]||{}; return x.verdict==='good' && x.note && x.note.trim(); });
+  if(goodNotes.length){
+    lines.push("NOTES ON THINGS THAT WORKED");
+    goodNotes.forEach(f=> lines.push("• "+f.send+": "+a[f.id].note.trim()));
+    lines.push("");
+  }
+
+  const o=state.overall;
+  if(o.human||o.trust||o.confuse||o.other){
+    lines.push("OVERALL");
+    if(o.human)   lines.push("Felt human: " + o.human);
+    if(o.trust)   lines.push("Would trust Tommy: " + o.trust);
+    if(o.confuse) lines.push("Biggest fix: " + o.confuse.trim());
+    if(o.other)   lines.push("Other: " + o.other.trim());
+  }
+
+  const text = lines.join("\n");
+  const box = document.getElementById('summaryBox');
+  if(box) box.textContent = text;
+  return text;
+}
+
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea'); ta.value=text;
+  ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta);
+  ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta);
+}
+
+let toastT;
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function start(){
+  const name=document.getElementById('name').value.trim();
+  if(!name){ toast("Pop your name in first 🙂"); document.getElementById('name').focus(); return; }
+  state.name=name; save();
+  document.getElementById('setupCard').classList.add('hidden');
+  document.getElementById('tracker').style.display='block';
+  document.getElementById('scenarios').style.display='block';
+  document.getElementById('finishCard').classList.remove('hidden');
+  updateProgress(); buildSummary();
+  document.getElementById('scenarios').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function wireFinish(){
+  ['human','trust','confuse','other'].forEach(k=>{
+    const el=document.getElementById('q_'+k);
+    el.addEventListener('input', ()=>{ state.overall[k]=el.value; save(); buildSummary(); });
+  });
+
+  document.getElementById('copyFeedback').onclick=()=>{
+    copyText(buildSummary()).then(()=>toast("Feedback copied, paste it anywhere"));
+  };
+  document.getElementById('downloadFeedback').onclick=()=>{
+    const blob=new Blob([buildSummary()],{type:'text/plain'});
+    const url=URL.createObjectURL(blob); const a=document.createElement('a');
+    a.href=url; a.download="Thompsons-bot-feedback-"+(state.name||"tester").replace(/\s+/g,'-')+".txt";
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    toast("Saved to your downloads");
+  };
+  document.getElementById('emailFeedback').onclick=()=>{
+    const body=encodeURIComponent(buildSummary());
+    const subject=encodeURIComponent("Thompsons bot feedback · "+(state.name||"tester"));
+    const to=CONFIG.emailTo||"";
+    window.location.href=`mailto:${to}?subject=${subject}&body=${body}`;
+  };
+
+}
+
+load();
+wireConfig();
+renderScenarios();
+wireFinish();
+document.getElementById('startBtn').onclick=start;
+if(state.name) document.getElementById('name').value=state.name;
+['human','trust','confuse','other'].forEach(k=>{ if(state.overall[k]) document.getElementById('q_'+k).value=state.overall[k]; });
+</script>
+</body>
+</html>
