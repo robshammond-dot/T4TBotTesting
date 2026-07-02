@@ -137,7 +137,13 @@
 
 <div class="tracker" id="tracker" style="display:none">
   <div class="tracker-inner">
-    <div class="track-top"><span>Your progress</span><span><b id="doneCount">0</b> of <span id="totalCount">0</span> checked</span></div>
+    <div class="track-top">
+      <span>Your progress</span>
+      <span style="display:flex;align-items:center;gap:12px">
+        <b id="doneCount">0</b> of <span id="totalCount">0</span> checked
+        <button onclick="window.open(CONFIG.botLink,'_blank','noopener')" style="background:var(--cyan);color:#06324f;font-family:'Poppins';font-weight:700;font-size:.75rem;padding:5px 12px;border-radius:99px;border:none;cursor:pointer;white-space:nowrap">✈️ Open Tommy</button>
+      </span>
+    </div>
     <div class="path" id="path">
       <div class="path-line"></div>
       <div class="path-fill" id="pathFill" style="width:0%"></div>
@@ -165,7 +171,7 @@
 
     <button class="btn cyan" id="openBot" style="margin:6px 0 10px">Open Tommy — the chat assistant ✈️</button>
     <button class="btn" id="startBtn">Start testing</button>
-    <p style="font-size:.8rem;color:var(--muted);margin-top:12px;text-align:center">Your answers save on this device as you go, so you can pause and come back.</p>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:12px;text-align:center">💾 Your answers save automatically as you go. Come back to this page on the <b>same browser and device</b> to pick up where you left off.</p>
   </section>
 
   <div id="scenarios"></div>
