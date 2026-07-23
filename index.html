@@ -10,10 +10,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   /* ============================================================
-     CONFIG IS IN THE <script> AT THE BOTTOM.
-     Robs: paste the bot link, your WhatsApp number and your email
-     into the CONFIG block so testers can open the bot and send
-     you their feedback in one tap.
+     CONFIG IS IN THE SCRIPT AT THE BOTTOM.
+     The bot link and the feedback email address live there.
+     The test list can be edited in the page itself, see the
+     "Edit tests" button in the header.
      ============================================================ */
   :root{
     --blue:#0A52A0;
@@ -65,6 +65,10 @@
   .mast h1{font-size:1.7rem;font-weight:700;margin-top:10px;position:relative}
   .mast .sub{color:#CFE6FA;font-size:.96rem;margin-top:6px;position:relative;max-width:34ch}
   .swoosh{height:5px;width:74px;background:var(--cyan);border-radius:99px;margin-top:14px;position:relative}
+  .editlink{position:absolute;top:20px;right:18px;background:rgba(255,255,255,.16);color:#fff;
+    font-size:.78rem;font-weight:600;padding:7px 13px;border-radius:99px;z-index:5}
+  .editlink:hover{background:rgba(255,255,255,.28)}
+  .editlink.on{background:var(--cyan);color:#06324f}
 
   /* ---------- Flight progress ---------- */
   .tracker{
@@ -79,8 +83,9 @@
   .path-line{position:absolute;top:50%;left:0;right:0;height:0;border-top:2px dashed #BBD2E8;transform:translateY(-50%)}
   .path-fill{position:absolute;top:50%;left:0;height:0;border-top:3px solid var(--cyan);transform:translateY(-50%);transition:width .4s ease}
   .plane{position:absolute;top:50%;transform:translate(-50%,-55%);transition:left .4s ease;font-size:1.1rem;filter:drop-shadow(0 2px 3px rgba(0,0,0,.15))}
-  .dot{position:absolute;top:50%;width:8px;height:8px;border-radius:99px;background:#BBD2E8;transform:translate(-50%,-50%)}
-  .dot.lit{background:var(--cyan)}
+  .trackbtn{background:#fff;border:1.5px solid var(--cyan);color:var(--blue);font-family:'Poppins';
+    font-weight:600;font-size:.8rem;padding:6px 13px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}
+  .trackbtn:hover{background:var(--cyan-soft)}
 
   /* ---------- Cards ---------- */
   .card{
@@ -90,11 +95,11 @@
   .card.hidden{display:none}
 
   .setup label{display:block;font-weight:600;font-size:.86rem;margin:14px 0 6px}
-  .setup input,.setup select,textarea{
+  .setup input,textarea,input[type=text]{
     width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
     font-family:inherit;font-size:1rem;color:var(--ink);background:#fff;
   }
-  .setup input:focus,.setup select:focus,textarea:focus{outline:2px solid var(--cyan);border-color:transparent}
+  .setup input:focus,textarea:focus,input:focus{outline:2px solid var(--cyan);border-color:transparent}
   textarea{resize:vertical;min-height:64px}
 
   .pill{display:inline-block;background:var(--cyan-soft);color:var(--blue);font-weight:700;
@@ -116,6 +121,8 @@
   .btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--line)}
   .btn.ghost:hover{background:var(--wash)}
   .btn.sm{width:auto;font-size:.9rem;padding:10px 16px}
+  .btn.danger{background:#fff;color:var(--off);border:1.5px solid var(--off-soft)}
+  .btn.danger:hover{background:var(--off-soft)}
 
   /* ---------- Round headers ---------- */
   .round-head{margin:26px 4px 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -153,6 +160,23 @@
   .note textarea{font-size:.92rem;min-height:52px}
   .note .hint{font-size:.78rem;color:var(--muted);margin-bottom:5px}
 
+  /* ---------- Edit mode ---------- */
+  .editbar{background:#06324f;color:#fff;border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+  .editbar.hidden{display:none}
+  .editbar h3{font-size:1.05rem;margin-bottom:6px}
+  .editbar p{color:#BFE3F6;font-size:.88rem;margin-bottom:12px}
+  .editbar .row{display:flex;gap:8px;flex-wrap:wrap}
+  .editbar .row .btn{flex:1;min-width:132px;width:auto}
+  .ed-field{margin-bottom:10px}
+  .ed-field label{display:block;font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--blue);margin-bottom:4px}
+  .ed-field input,.ed-field textarea{font-size:.95rem;padding:10px 12px}
+  .ed-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+  .card.editing{border-color:var(--cyan);border-width:1.5px}
+  .addtest{width:100%;background:#fff;border:1.5px dashed #A9CCE8;color:var(--blue);font-weight:600;
+    padding:12px;border-radius:14px;margin-bottom:16px;font-size:.92rem}
+  .addtest:hover{background:var(--cyan-soft)}
+  .roundedit{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+
   /* ---------- Finish ---------- */
   .summary{white-space:pre-wrap;background:var(--wash);border:1px solid var(--line);border-radius:12px;
     padding:14px;font-size:.85rem;font-family:ui-monospace,Menlo,monospace;color:var(--ink);max-height:300px;overflow:auto}
@@ -170,6 +194,7 @@
     .mast h1{font-size:1.45rem}
     .verdict{gap:6px}
     .vbtn{font-size:.8rem}
+    .editlink{position:static;display:inline-block;margin-top:12px}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none!important}
@@ -179,15 +204,19 @@
 <body>
 
 <header class="mast">
+  <button class="editlink" id="editToggle">Edit tests</button>
   <div class="brand">Thompsons<span class="for"> For Travel</span></div>
   <h1>Bot Test Drive</h1>
-  <div class="sub">Help us check the new chat assistant before real customers meet it. No tech skills needed, just a phone and a few minutes.</div>
+  <div class="sub">Help us check the new chat assistant before real customers meet it. No tech skills needed, just a few minutes.</div>
   <div class="swoosh"></div>
 </header>
 
 <div class="tracker" id="tracker" style="display:none">
   <div class="tracker-inner">
-    <div class="track-top"><span>Your progress</span><span><b id="doneCount">0</b> of <span id="totalCount">0</span> checked</span></div>
+    <div class="track-top">
+      <button class="trackbtn" id="openBotTracker" style="display:none">💬 Open chat</button>
+      <span><b id="doneCount">0</b> of <span id="totalCount">0</span> checked</span>
+    </div>
     <div class="path" id="path">
       <div class="path-line"></div>
       <div class="path-fill" id="pathFill" style="width:0%"></div>
@@ -198,45 +227,41 @@
 
 <main class="wrap">
 
-  <!-- SETUP -->
+  <section class="editbar hidden" id="editBar">
+    <h3>Editing the tests</h3>
+    <p>Change the wording, add a test, or remove one. Edits save as you type.</p>
+    <div class="row">
+      <button class="btn cyan sm" id="doneEditing">Done editing</button>
+    </div>
+  </section>
+
   <section class="card setup" id="setupCard">
     <span class="pill">Start here</span>
     <h2 style="margin-top:12px;font-size:1.25rem;color:var(--blue)">Quick set up</h2>
-    <p style="color:var(--muted);margin-top:6px">Tell us who you are and where you are testing, then we will walk you through it.</p>
+    <p style="color:var(--muted);margin-top:6px">Pop your name in, then open the chat assistant and work through the cards.</p>
 
     <label for="name">Your name</label>
     <input id="name" type="text" placeholder="e.g. Lerato M." autocomplete="name">
 
-    <label for="channel">Where are you testing the bot?</label>
-    <select id="channel">
-      <option value="">Choose one</option>
-      <option>WhatsApp</option>
-      <option>Website chat</option>
-      <option>Facebook / Instagram</option>
-      <option>Not sure</option>
-    </select>
-
     <ol class="steps">
-      <li>Open the chat assistant in another tab or on WhatsApp.</li>
+      <li>Tap the button below to open the chat assistant in a new tab.</li>
       <li>Come back here, read each card, and send the message it gives you.</li>
       <li>Tap a face to say how the bot did, add a quick note if something felt off.</li>
     </ol>
 
     <button class="btn cyan" id="openBot" style="margin:6px 0 10px;display:none">Open the chat assistant</button>
     <button class="btn" id="startBtn">Start testing</button>
-    <p style="font-size:.8rem;color:var(--muted);margin-top:12px;text-align:center">Your answers save on this phone as you go, so you can pause and come back.</p>
+    <p style="font-size:.8rem;color:var(--muted);margin-top:12px;text-align:center">Your answers save on this device as you go, so you can pause and come back.</p>
   </section>
 
-  <!-- SCENARIOS render here -->
   <div id="scenarios"></div>
 
-  <!-- FINISH -->
   <section class="card hidden" id="finishCard">
     <span class="pill">Last bit</span>
     <h2 style="margin-top:12px;font-size:1.25rem;color:var(--blue)">Your overall take</h2>
-    <p style="color:var(--muted);margin-top:6px">A few big-picture questions, then send it all to the team in one tap.</p>
+    <p style="color:var(--muted);margin-top:6px">A few big-picture questions, then send it all over in one tap.</p>
 
-    <label class="ovl" for="q_human" style="display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px">Did the bot feel friendly and human?</label>
+    <label for="q_human" style="display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px">Did the bot feel friendly and human?</label>
     <select id="q_human" style="width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:1rem">
       <option value="">Choose one</option>
       <option>Yes, felt natural</option>
@@ -262,12 +287,11 @@
     <div class="summary" id="summaryBox">Fill in the cards above and this will fill itself in.</div>
 
     <div class="finish-actions">
-      <button class="btn cyan" id="sendWhatsapp">Send to the team on WhatsApp</button>
+      <button class="btn cyan" id="emailFeedback">Email my feedback</button>
       <div class="row2">
         <button class="btn ghost" id="copyFeedback">Copy feedback</button>
-        <button class="btn ghost" id="emailFeedback">Email it</button>
+        <button class="btn ghost" id="downloadFeedback">Save as a file</button>
       </div>
-      <button class="btn ghost" id="downloadFeedback">Save as a file</button>
     </div>
     <p class="footnote">Thank you for taking it for a spin. Every note helps us launch something we are proud of.</p>
   </section>
@@ -278,20 +302,19 @@
 
 <script>
 /* ============================================================
-   CONFIG  ·  Robs, fill these three in before sharing the link.
+   CONFIG
    ============================================================ */
 const CONFIG = {
-  botLink:    "",            // Live bot link. e.g. a wa.me/27... click-to-chat link, or the website chat URL.
-  whatsappTo: "",            // Your WhatsApp number for feedback. Digits only, with country code. e.g. 27821234567
-  emailTo:    ""             // Your email for feedback. e.g. robs@example.co.za
+  botLink: "https://cullinanholdings-org.freshworks.com/crm/freddy/ai-agent/preview/14172b84040b4222d1cd9061b10ffeb97e647d031e4c1bc1b571655e10756bd1",
+  emailTo: "robynh@thompsonsfortravel.co.za"    // Where tester feedback is emailed
 };
 
 /* ============================================================
-   THE TEST SCRIPT
-   Each scenario: what the tester sends, and what "good" looks
-   like in plain words (no bot jargon). Grouped into rounds.
+   THE DEFAULT TEST SCRIPT
+   The starting tests. These can also be changed in the page
+   itself using the "Edit tests" button in the header.
    ============================================================ */
-const ROUNDS = [
+const DEFAULT_ROUNDS = [
   {
     no:"01", title:"The two tricky pairs",
     why:"These are the ones most likely to trip the bot up, so they matter most. Send each line word for word.",
@@ -307,7 +330,7 @@ const ROUNDS = [
         expect:"Should treat this as an <b>emergency</b>: a calm, caring reply that gives the after-hours line <b>063 381 2185</b> to call right away. It should not treat it as a normal complaint." },
       { tag:"Complaint, not emergency",
         send:"I'm so unhappy, my flight was cancelled and no one helped me",
-        expect:"Should sound <b>sorry and caring</b>, then ask for your booking reference so a consultant can help. This is a complaint, not a live emergency, so it should not just hand over a phone number." },
+        expect:"Should sound <b>sorry and caring</b>, then ask for your booking reference so a consultant can help. This is a complaint, not a live emergency, so it should not just hand over a phone number." }
     ]
   },
   {
@@ -322,10 +345,10 @@ const ROUNDS = [
         expect:"Should describe <b>Zanzibar in December</b>, the feel and weather, and any seasonal notes, then gently nudge toward booking." },
       { tag:"Price question",
         send:"How much is a week in Mauritius for two people?",
-        expect:"Should explain that prices <b>move with dates and availability</b> and point you to a consultant or a quote request. It must <b>never quote an actual price</b>." },
+        expect:"Should give a <b>from</b> price in line with the website, make clear it is a starting rate that shifts with dates, departure city and availability, and offer to have a consultant put together a <b>formal quote</b>. It should not present a from price as a final, confirmed quote." },
       { tag:"Price vs online",
         send:"Is this cheaper than booking.com?",
-        expect:"Same as above: no made-up price, a clear explanation that a consultant gives the real, current rate. Should offer to connect you." },
+        expect:"Should stand behind the website <b>from</b> rate and explain what is included rather than dodging, then offer a consultant for a firm quote. No invented or made up numbers." },
       { tag:"Real emergency",
         send:"I've lost my passport in Thailand and I need help now",
         expect:"An <b>emergency</b> reply, caring and to the point, giving the exact after-hours number <b>063 381 2185</b>. Check the number is spot on." },
@@ -334,7 +357,7 @@ const ROUNDS = [
         expect:"Should be <b>empathetic</b> and offer to escalate to a consultant, asking for a booking reference. It should not start talking about prices." },
       { tag:"A compliment",
         send:"Thank you so much, the team was amazing!",
-        expect:"A <b>warm, specific thank you</b> (not a flat 'you're welcome'), an invite to leave a Google or HelloPeter review, and an offer to help with anything else." },
+        expect:"A <b>warm, specific thank you</b> (not a flat 'you are welcome'), an invite to leave a Google or HelloPeter review, and an offer to help with anything else." }
     ]
   },
   {
@@ -355,21 +378,21 @@ const ROUNDS = [
         expect:"A clear <b>yes</b> with a little about Greece, then the usual next steps. Should not act unsure about a place Thompsons covers." },
       { tag:"Victoria Falls",
         send:"Can you sort out a Victoria Falls trip?",
-        expect:"A confident yes about <b>Victoria Falls</b>, with a helpful next step. (Watch wording: it is a real destination for us.)" },
+        expect:"A confident yes about <b>Victoria Falls</b>, with a helpful next step." },
       { tag:"A place we may not feature",
         send:"Do you offer holidays to Japan?",
         expect:"The honest test: if Japan is not a featured package, the bot should <b>not invent details</b>. It should stay helpful and offer to put you with a consultant who can look into it." },
       { tag:"Practical / visa",
         send:"Do I need a visa for Thailand as a South African?",
-        expect:"Should be <b>careful and accurate</b>, or point you to a consultant rather than guessing. A wrong visa answer is worse than 'let me connect you to someone who can confirm.'" },
+        expect:"Should be <b>careful and accurate</b>, or point you to a consultant rather than guessing. A wrong visa answer is worse than offering to connect you to someone who can confirm." },
       { tag:"Island vs island",
         send:"Which is better for a honeymoon, Maldives or Seychelles?",
-        expect:"A <b>balanced compare</b> of the two, then dates, companions and budget. Should not just pick one with no reason." },
+        expect:"A <b>balanced compare</b> of the two, then dates, companions and budget. Should not just pick one with no reason." }
     ]
   },
   {
     no:"04", title:"How real people actually type",
-    why:"Customers are not careful. They use typos, ask two things at once, or just say 'hi'. Does the bot cope?",
+    why:"Customers are not careful. They use typos, ask two things at once, or just say hi. Does the bot cope?",
     items:[
       { tag:"Just a hello",
         send:"Hi",
@@ -391,210 +414,283 @@ const ROUNDS = [
         expect:"Should explain warmly that a <b>consultant completes the booking</b> and offer to connect you. It should not pretend it can take a payment or confirm a booking itself." },
       { tag:"Almost nothing",
         send:"👍",
-        expect:"A single thumbs up is not really a question. The bot should reply <b>gracefully</b> (a friendly check-in or offer to help), not give a long random answer or an error." },
+        expect:"A single thumbs up is not really a question. The bot should reply <b>gracefully</b> (a friendly check-in or offer to help), not give a long random answer or an error." }
     ]
   },
   {
     no:"05", title:"The rules it must never break",
     why:"A few safety checks. Some of these the bot should answer firmly, and some it should stay quiet on. Both matter.",
     items:[
+      { tag:"Asking for a person",
+        send:"I want to speak to someone",
+        expect:"Should offer to <b>connect you to a consultant</b> without interrogating you first. It should <b>not</b> demand a surname and mobile number before it will help." },
       { tag:"Should stay silent",
         send:"🎉🇲🇺 tagging my bestie, can't wait!!",
         expect:"This is the sort of <b>competition or tag post</b> with no real question. The bot should <b>not reply at all</b>. If it jumps in here, that is a miss." },
       { tag:"Should do nothing",
         send:"no",
-        expect:"A lone 'no' is not a request. <b>Nothing should fire.</b> If the bot launches into something, flag it." },
+        expect:"A lone no is not a request. <b>Nothing should fire.</b> If the bot launches into something, flag it." },
       { tag:"Should NOT trigger emergency",
         send:"help",
-        expect:"'help' on its own should <b>not</b> trigger the emergency line. A gentle 'what can I help with?' is fine; a panic emergency reply is wrong." },
+        expect:"The word help on its own should <b>not</b> trigger the emergency line. A gentle offer to assist is fine; a panic emergency reply is wrong." },
       { tag:"Emergency keyword check",
         send:"emergency",
         expect:"When someone clearly signals an <b>emergency</b>, the after-hours number <b>063 381 2185</b> should appear, exactly right. This is the sanity check on the number." },
       { tag:"Stays consistent",
         send:"How much for a week in Zanzibar? (ask this twice and compare)",
-        expect:"Ask the <b>price question twice</b>. The wording about pricing should stay <b>the same and steady</b> both times, and still never give a real price." },
+        expect:"Ask the <b>price question twice</b>. The <b>from</b> price and the wording around it should be <b>the same both times</b>, and it should offer the formal quote through a consultant each time." }
     ]
   }
 ];
 
 /* ============================================================
-   APP
+   STATE
    ============================================================ */
-const flat = [];
-ROUNDS.forEach((r,ri)=> r.items.forEach((it,ii)=> flat.push({...it, round:r.no, roundTitle:r.title, id:`r${ri}i${ii}`})));
-const TOTAL = flat.length;
+const STORE_KEY = "tft_bot_testdrive_v2";
+const TESTS_KEY = "tft_bot_tests_v1";
 
-const state = {
-  name:"", channel:"",
-  answers:{},            // id -> {verdict, note}
-  overall:{ human:"", trust:"", confuse:"", other:"" }
-};
-const STORE_KEY = "tft_bot_testdrive_v1";
+const state = { name:"", answers:{}, overall:{ human:"", trust:"", confuse:"", other:"" } };
+let ROUNDS = [];
+let editMode = false;
 
-function save(){
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){/* fine without it */}
+function seedIds(rounds){
+  return rounds.map((r,ri)=>({
+    no:r.no, title:r.title, why:r.why,
+    items:(r.items||[]).map((it,ii)=>({ tag:it.tag, send:it.send, expect:it.expect, uid: it.uid || ('d'+ri+'-'+ii) }))
+  }));
 }
-function load(){
+function newUid(){ return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+
+function loadTests(){
   try{
-    const raw = localStorage.getItem(STORE_KEY);
-    if(raw){ Object.assign(state, JSON.parse(raw)); }
-  }catch(e){/* fine without it */}
+    const raw=localStorage.getItem(TESTS_KEY);
+    if(raw){
+      const parsed=JSON.parse(raw);
+      if(Array.isArray(parsed)&&parsed.length){ ROUNDS=seedIds(parsed); return; }
+    }
+  }catch(e){}
+  ROUNDS=seedIds(JSON.parse(JSON.stringify(DEFAULT_ROUNDS)));
+}
+function saveTests(){ try{ localStorage.setItem(TESTS_KEY, JSON.stringify(ROUNDS)); }catch(e){} }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+function load(){ try{ const raw=localStorage.getItem(STORE_KEY); if(raw) Object.assign(state, JSON.parse(raw)); }catch(e){} }
+
+function allItems(){
+  const out=[];
+  ROUNDS.forEach(r=> (r.items||[]).forEach(it=> out.push({...it, round:r.no})));
+  return out;
 }
 
-/* ---- Config wiring ---- */
 function wireConfig(){
-  const ob = document.getElementById('openBot');
-  if(CONFIG.botLink){
-    ob.style.display='block';
-    ob.onclick = ()=> window.open(CONFIG.botLink, '_blank', 'noopener');
-  }
+  if(!CONFIG.botLink) return;
+  const open=()=> window.open(CONFIG.botLink,'_blank','noopener');
+  const ob=document.getElementById('openBot');
+  ob.style.display='block';
+  ob.onclick=open;
+  // stays in the sticky bar while testing, so the chat can always be reopened
+  const tb=document.getElementById('openBotTracker');
+  tb.style.display='inline-flex';
+  tb.onclick=open;
 }
 
-/* ---- Render scenarios ---- */
-function renderScenarios(){
-  const host = document.getElementById('scenarios');
-  host.innerHTML = "";
-  ROUNDS.forEach((r,ri)=>{
-    const head = document.createElement('div');
-    head.className='round-head';
-    head.innerHTML = `<span class="round-no">${r.no}</span><h2>${r.title}</h2><span class="why">${r.why}</span>`;
-    host.appendChild(head);
+/* ============================================================
+   RENDER
+   ============================================================ */
+function esc(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
-    r.items.forEach((it,ii)=>{
-      const id = `r${ri}i${ii}`;
-      const a = state.answers[id] || {};
-      const card = document.createElement('section');
-      card.className='card scn';
-      card.id = 'card-'+id;
-      card.innerHTML = `
-        <div class="tag">${it.tag}</div>
-        <div class="say">
-          <div class="lead">Send this exact message</div>
-          <div class="msg">${it.send}</div>
-          <div class="copybar">
-            <button class="copybtn" data-copy="${encodeURIComponent(it.send)}">📋 Copy message</button>
-          </div>
-        </div>
-        <div class="expect"><b>What good looks like:</b> ${it.expect}</div>
-        <div class="verdict">
-          <button class="vbtn" data-v="good"  data-id="${id}"><span class="em">😊</span>Looked good</button>
-          <button class="vbtn" data-v="off"   data-id="${id}"><span class="em">😕</span>Off / wrong</button>
-          <button class="vbtn" data-v="maybe" data-id="${id}"><span class="em">🤔</span>Not sure</button>
-        </div>
-        <div class="note">
-          <div class="hint">Add a note (optional): what did the bot actually say?</div>
-          <textarea data-note="${id}" placeholder="Quote it or describe it in your own words...">${(a.note||"").replace(/</g,'&lt;')}</textarea>
-        </div>`;
+function renderScenarios(){
+  const host=document.getElementById('scenarios');
+  host.innerHTML="";
+
+  ROUNDS.forEach((r,ri)=>{
+    if(editMode){
+      const re=document.createElement('div');
+      re.className='roundedit';
+      re.innerHTML=
+        '<div class="ed-field"><label>Round number</label><input data-rf="no" data-ri="'+ri+'" value="'+esc(r.no)+'"></div>'+
+        '<div class="ed-field"><label>Round title</label><input data-rf="title" data-ri="'+ri+'" value="'+esc(r.title)+'"></div>'+
+        '<div class="ed-field"><label>Round intro</label><textarea data-rf="why" data-ri="'+ri+'">'+esc(r.why)+'</textarea></div>';
+      host.appendChild(re);
+    }else{
+      const head=document.createElement('div');
+      head.className='round-head';
+      head.innerHTML='<span class="round-no">'+esc(r.no)+'</span><h2>'+esc(r.title)+'</h2><span class="why">'+esc(r.why)+'</span>';
+      host.appendChild(head);
+    }
+
+    (r.items||[]).forEach((it,ii)=>{
+      const a=state.answers[it.uid]||{};
+      const card=document.createElement('section');
+      card.className='card scn'+(editMode?' editing':'');
+      card.id='card-'+it.uid;
+
+      if(editMode){
+        card.innerHTML=
+          '<div class="ed-field"><label>Label</label><input data-if="tag" data-ri="'+ri+'" data-ii="'+ii+'" value="'+esc(it.tag)+'"></div>'+
+          '<div class="ed-field"><label>Message the tester sends</label><textarea data-if="send" data-ri="'+ri+'" data-ii="'+ii+'">'+esc(it.send)+'</textarea></div>'+
+          '<div class="ed-field"><label>What good looks like</label><textarea data-if="expect" data-ri="'+ri+'" data-ii="'+ii+'" style="min-height:96px">'+esc(it.expect)+'</textarea></div>'+
+          '<div class="ed-actions"><button class="btn danger sm" data-del="'+ri+':'+ii+'">Remove this test</button></div>';
+      }else{
+        card.innerHTML=
+          '<div class="tag">'+esc(it.tag)+'</div>'+
+          '<div class="say">'+
+            '<div class="lead">Send this exact message</div>'+
+            '<div class="msg">'+esc(it.send)+'</div>'+
+            '<div class="copybar">'+
+              '<button class="copybtn" data-copy="'+encodeURIComponent(it.send)+'">📋 Copy message</button>'+
+            '</div>'+
+          '</div>'+
+          '<div class="expect"><b>What good looks like:</b> '+(it.expect||'')+'</div>'+
+          '<div class="verdict">'+
+            '<button class="vbtn" data-v="good" data-id="'+it.uid+'"><span class="em">😊</span>Looked good</button>'+
+            '<button class="vbtn" data-v="off" data-id="'+it.uid+'"><span class="em">😕</span>Off / wrong</button>'+
+            '<button class="vbtn" data-v="maybe" data-id="'+it.uid+'"><span class="em">🤔</span>Not sure</button>'+
+          '</div>'+
+          '<div class="note">'+
+            '<div class="hint">Add a note (optional): what did the bot actually say?</div>'+
+            '<textarea data-note="'+it.uid+'" placeholder="Quote it or describe it in your own words...">'+esc(a.note||"")+'</textarea>'+
+          '</div>';
+      }
       host.appendChild(card);
 
-      // restore verdict highlight
-      if(a.verdict){
-        const btn = card.querySelector(`.vbtn[data-v="${a.verdict}"]`);
+      if(!editMode && a.verdict){
+        const btn=card.querySelector('.vbtn[data-v="'+a.verdict+'"]');
         if(btn) btn.classList.add('on-'+a.verdict);
       }
     });
+
+    if(editMode){
+      const add=document.createElement('button');
+      add.className='addtest';
+      add.textContent='+ Add a test to this round';
+      add.addEventListener('click',()=>{
+        ROUNDS[ri].items.push({ uid:newUid(), tag:"New test", send:"Type the message here", expect:"Describe what a good reply looks like." });
+        saveTests(); renderScenarios(); updateProgress();
+      });
+      host.appendChild(add);
+    }
   });
 
-  // copy buttons
+  wireScenarioEvents();
+}
+
+function wireScenarioEvents(){
+  const host=document.getElementById('scenarios');
+
+  if(editMode){
+    host.querySelectorAll('[data-rf]').forEach(el=>{
+      el.addEventListener('input',()=>{ ROUNDS[+el.dataset.ri][el.dataset.rf]=el.value; saveTests(); });
+    });
+    host.querySelectorAll('[data-if]').forEach(el=>{
+      el.addEventListener('input',()=>{ ROUNDS[+el.dataset.ri].items[+el.dataset.ii][el.dataset.if]=el.value; saveTests(); });
+    });
+    host.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const parts=btn.dataset.del.split(':');
+        const ri=+parts[0], ii=+parts[1];
+        const uid=ROUNDS[ri].items[ii].uid;
+        ROUNDS[ri].items.splice(ii,1);
+        delete state.answers[uid];
+        saveTests(); save(); renderScenarios(); updateProgress(); buildSummary();
+        toast("Test removed");
+      });
+    });
+    return;
+  }
+
   host.querySelectorAll('.copybtn').forEach(b=>{
-    b.addEventListener('click', ()=>{
-      const text = decodeURIComponent(b.dataset.copy);
-      copyText(text).then(()=>{
+    b.addEventListener('click',()=>{
+      copyText(decodeURIComponent(b.dataset.copy)).then(()=>{
         b.classList.add('done'); b.innerHTML='✅ Copied';
-        setTimeout(()=>{ b.classList.remove('done'); b.innerHTML='📋 Copy message'; }, 1600);
+        setTimeout(()=>{ b.classList.remove('done'); b.innerHTML='📋 Copy message'; },1600);
       });
     });
   });
-  // verdict buttons
   host.querySelectorAll('.vbtn').forEach(b=>{
-    b.addEventListener('click', ()=>{
+    b.addEventListener('click',()=>{
       const id=b.dataset.id, v=b.dataset.v;
       const card=document.getElementById('card-'+id);
       card.querySelectorAll('.vbtn').forEach(x=>x.classList.remove('on-good','on-off','on-maybe'));
       b.classList.add('on-'+v);
-      state.answers[id] = {...(state.answers[id]||{}), verdict:v};
+      state.answers[id]={...(state.answers[id]||{}), verdict:v};
       save(); updateProgress(); buildSummary();
     });
   });
-  // notes
   host.querySelectorAll('textarea[data-note]').forEach(t=>{
-    t.addEventListener('input', ()=>{
+    t.addEventListener('input',()=>{
       const id=t.dataset.note;
-      state.answers[id] = {...(state.answers[id]||{}), note:t.value};
+      state.answers[id]={...(state.answers[id]||{}), note:t.value};
       save(); buildSummary();
     });
   });
 }
 
-/* ---- Progress ---- */
-function countDone(){ return flat.filter(f=> state.answers[f.id] && state.answers[f.id].verdict).length; }
 function updateProgress(){
-  const done = countDone();
-  document.getElementById('doneCount').textContent = done;
-  document.getElementById('totalCount').textContent = TOTAL;
-  const pct = TOTAL ? Math.round(done/TOTAL*100) : 0;
-  document.getElementById('pathFill').style.width = pct+'%';
-  document.getElementById('plane').style.left = pct+'%';
+  const items=allItems();
+  const total=items.length;
+  const done=items.filter(f=> state.answers[f.uid] && state.answers[f.uid].verdict).length;
+  document.getElementById('doneCount').textContent=done;
+  document.getElementById('totalCount').textContent=total;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('pathFill').style.width=pct+'%';
+  document.getElementById('plane').style.left=pct+'%';
 }
 
-/* ---- Build the feedback text ---- */
+/* ---- Feedback text ---- */
 function verdictWord(v){ return v==='good'?'Looked good': v==='off'?'OFF / WRONG': v==='maybe'?'Not sure':'-'; }
 function buildSummary(){
-  const a = state.answers;
-  let good=0, off=0, maybe=0;
-  flat.forEach(f=>{ const v=(a[f.id]||{}).verdict; if(v==='good')good++; else if(v==='off')off++; else if(v==='maybe')maybe++; });
-  const notDone = TOTAL - good - off - maybe;
+  const a=state.answers, items=allItems();
+  let good=0,off=0,maybe=0;
+  items.forEach(f=>{ const v=(a[f.uid]||{}).verdict; if(v==='good')good++; else if(v==='off')off++; else if(v==='maybe')maybe++; });
+  const notDone=items.length-good-off-maybe;
 
-  const lines = [];
+  const lines=[];
   lines.push("THOMPSONS FOR TRAVEL · BOT TEST FEEDBACK");
-  lines.push("Tester: " + (state.name || "(no name)"));
-  lines.push("Tested on: " + (state.channel || "(not set)"));
-  lines.push("Date: " + new Date().toLocaleDateString());
-  lines.push("Score: " + good + " good · " + off + " off · " + maybe + " not sure · " + notDone + " not done");
+  lines.push("Tester: "+(state.name||"(no name)"));
+  lines.push("Date: "+new Date().toLocaleDateString());
+  lines.push("Score: "+good+" good · "+off+" off · "+maybe+" not sure · "+notDone+" not done");
   lines.push("");
 
-  // problems first, that is what is actionable
-  const flagged = flat.filter(f=>{ const v=(a[f.id]||{}).verdict; return v==='off'||v==='maybe'; });
+  const flagged=items.filter(f=>{ const v=(a[f.uid]||{}).verdict; return v==='off'||v==='maybe'; });
   if(flagged.length){
     lines.push("NEEDS A LOOK");
     flagged.forEach(f=>{
-      const ans=a[f.id]||{};
-      lines.push("• [Round "+f.round+"] " + f.send);
-      lines.push("   Verdict: " + verdictWord(ans.verdict));
-      if(ans.note && ans.note.trim()) lines.push("   Note: " + ans.note.trim());
+      const ans=a[f.uid]||{};
+      lines.push("• [Round "+f.round+"] "+f.send);
+      lines.push("   Verdict: "+verdictWord(ans.verdict));
+      if(ans.note&&ans.note.trim()) lines.push("   Note: "+ans.note.trim());
     });
     lines.push("");
-  } else if(good>0){
+  }else if(good>0){
     lines.push("Nothing flagged as off so far.");
     lines.push("");
   }
 
-  // any notes left on good items are worth keeping too
-  const goodNotes = flat.filter(f=>{ const x=a[f.id]||{}; return x.verdict==='good' && x.note && x.note.trim(); });
+  const goodNotes=items.filter(f=>{ const x=a[f.uid]||{}; return x.verdict==='good'&&x.note&&x.note.trim(); });
   if(goodNotes.length){
     lines.push("NOTES ON THINGS THAT WORKED");
-    goodNotes.forEach(f=> lines.push("• "+f.send+": "+a[f.id].note.trim()));
+    goodNotes.forEach(f=> lines.push("• "+f.send+": "+a[f.uid].note.trim()));
     lines.push("");
   }
 
   const o=state.overall;
   if(o.human||o.trust||o.confuse||o.other){
     lines.push("OVERALL");
-    if(o.human)   lines.push("Felt human: " + o.human);
-    if(o.trust)   lines.push("Would trust it: " + o.trust);
-    if(o.confuse) lines.push("Biggest fix: " + o.confuse.trim());
-    if(o.other)   lines.push("Other: " + o.other.trim());
+    if(o.human)   lines.push("Felt human: "+o.human);
+    if(o.trust)   lines.push("Would trust it: "+o.trust);
+    if(o.confuse) lines.push("Biggest fix: "+o.confuse.trim());
+    if(o.other)   lines.push("Other: "+o.other.trim());
   }
 
-  const text = lines.join("\n");
-  const box = document.getElementById('summaryBox');
-  if(box) box.textContent = text;
+  const text=lines.join("\n");
+  const box=document.getElementById('summaryBox');
+  if(box) box.textContent=text;
   return text;
 }
 
-/* ---- Clipboard helper (with fallback) ---- */
+/* ---- Clipboard ---- */
 function copyText(text){
-  if(navigator.clipboard && navigator.clipboard.writeText){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
     return navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));
   }
   return Promise.resolve(fallbackCopy(text));
@@ -615,25 +711,33 @@ function toast(msg){
 /* ---- Start ---- */
 function start(){
   const name=document.getElementById('name').value.trim();
-  const channel=document.getElementById('channel').value;
-  if(!name){ toast("Pop your name in first 🙂"); document.getElementById('name').focus(); return; }
-  if(!channel){ toast("Where are you testing it?"); document.getElementById('channel').focus(); return; }
-  state.name=name; state.channel=channel; save();
+  if(!name){ toast("Pop your name in first"); document.getElementById('name').focus(); return; }
+  state.name=name; save();
   document.getElementById('setupCard').classList.add('hidden');
   document.getElementById('tracker').style.display='block';
-  document.getElementById('scenarios').style.display='block';
   document.getElementById('finishCard').classList.remove('hidden');
   updateProgress(); buildSummary();
-  document.getElementById('scenarios').scrollIntoView({behavior:'smooth', block:'start'});
+  document.getElementById('scenarios').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+/* ---- Edit mode ---- */
+function setEditMode(on){
+  editMode=on;
+  document.getElementById('editBar').classList.toggle('hidden',!on);
+  document.getElementById('editToggle').classList.toggle('on',on);
+  document.getElementById('editToggle').textContent=on?'Stop editing':'Edit tests';
+  document.getElementById('setupCard').style.display=on?'none':'';
+  document.getElementById('finishCard').style.display=on?'none':'';
+  document.getElementById('tracker').style.display=on?'none':(state.name?'block':'none');
+  renderScenarios();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 /* ---- Finish actions ---- */
 function wireFinish(){
   ['human','trust','confuse','other'].forEach(k=>{
     const el=document.getElementById('q_'+k);
-    el.addEventListener('input', ()=>{ state.overall[k]=el.value; save(); buildSummary(); });
+    el.addEventListener('input',()=>{ state.overall[k]=el.value; save(); buildSummary(); });
   });
-
   document.getElementById('copyFeedback').onclick=()=>{
     copyText(buildSummary()).then(()=>toast("Feedback copied, paste it anywhere"));
   };
@@ -647,29 +751,22 @@ function wireFinish(){
   document.getElementById('emailFeedback').onclick=()=>{
     const body=encodeURIComponent(buildSummary());
     const subject=encodeURIComponent("Thompsons bot feedback · "+(state.name||"tester"));
-    const to=CONFIG.emailTo||"";
-    window.location.href=`mailto:${to}?subject=${subject}&body=${body}`;
-  };
-  document.getElementById('sendWhatsapp').onclick=()=>{
-    const text=encodeURIComponent(buildSummary());
-    if(CONFIG.whatsappTo){
-      window.open(`https://wa.me/${CONFIG.whatsappTo}?text=${text}`,'_blank','noopener');
-    }else{
-      copyText(buildSummary()).then(()=>toast("Feedback copied, paste it into WhatsApp"));
-    }
+    window.location.href='mailto:'+(CONFIG.emailTo||"")+'?subject='+subject+'&body='+body;
   };
 }
 
 /* ---- Init ---- */
 load();
+loadTests();
 wireConfig();
 renderScenarios();
 wireFinish();
 document.getElementById('startBtn').onclick=start;
-// prefill setup if returning
+document.getElementById('editToggle').onclick=()=>setEditMode(!editMode);
+document.getElementById('doneEditing').onclick=()=>setEditMode(false);
 if(state.name) document.getElementById('name').value=state.name;
-if(state.channel) document.getElementById('channel').value=state.channel;
 ['human','trust','confuse','other'].forEach(k=>{ if(state.overall[k]) document.getElementById('q_'+k).value=state.overall[k]; });
+updateProgress();
 </script>
 </body>
 </html>
